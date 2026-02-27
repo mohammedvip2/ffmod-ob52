@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>نفذ الشروط</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* --- إعدادات عامة --- */
+* { box-sizing: border-box; margin:0; padding:0; }
+
+body {
+  font-family: 'Cairo', 'Tahoma', sans-serif;
+  /* خلفية هالوين متدرجة (بنفسجي داكن جداً إلى أسود) */
+  background: radial-gradient(circle at center, #2b0f3d, #110518, #050008);
+  color: #f3e8ff; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding: 20px 0;
+  position: relative;
+}
+
+/* --- تأثير الشرارات النارية (بديل النجوم) --- */
+.star-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+}
+.star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #ff7300;
+    border-radius: 50%;
+    opacity: 0.8;
+    box-shadow: 0 0 10px #ff7300, 0 0 15px #ff3b00;
+    animation: embers linear infinite;
+}
+@keyframes embers {
+    0% { transform: translateY(110vh) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translateY(50vh) scale(1.5) translateX(20px); opacity: 0.8; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1) translateX(-20px); opacity: 0; }
+}
+
+/* --- الحاوية الرئيسية --- */
+.page-container {
+  width: 95%;
+  max-width: 600px;
+  /* خلفية زجاجية داكنة */
+  background: rgba(15, 5, 20, 0.6);
+  backdrop-filter: blur(12px);
+  border-radius: 25px;
+  padding: 30px 25px;
+  /* حدود برتقالية مرعبة */
+  border: 2px solid rgba(255, 115, 0, 0.5);
+  box-shadow: 0 0 35px rgba(255, 115, 0, 0.15), 
+              inset 0 0 20px rgba(255, 115, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+/* إضافة زينة هالوين في زوايا الحاوية */
+.page-container::before {
+    content: '🕸️';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 30px;
+    opacity: 0.5;
+    filter: drop-shadow(0 0 5px #ff7300);
+}
+.page-container::after {
+    content: '🦇';
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 25px;
+    opacity: 0.6;
+    filter: drop-shadow(0 0 5px #8b5cf6);
+}
+
+/* --- تعديل حاوية الصورة العلوية --- */
+.top-image-container {
+  width: 100%;
+  border-radius: 15px;
+  margin-bottom: 25px;
+  overflow: hidden;
+  border: 3px solid #ff7300;
+  box-shadow: 0 0 20px rgba(255, 115, 0, 0.4);
+  background-color: #000;
+  position: relative;
+}
+.top-image-container::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(rgba(255, 115, 0, 0.1), transparent);
+  pointer-events: none;
+}
+
+/* --- تعديل خصائص الصورة نفسها --- */
+.top-image-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* --- العناوين --- */
+h2 {
+  font-family: 'Cinzel Decorative', 'Cairo', cursive;
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #ff9900;
+  text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.9), 0 0 15px #ff5500;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* --- شريط التقدم (نمط هالوين سام/برتقالي) --- */
+.progress-container {
+  width: 100%;
+  height: 24px;
+  background-color: #1a0a1f;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 2px solid #ff7300;
+  margin-bottom: 30px;
+  position: relative;
+  box-shadow: inset 0 0 10px #000;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  /* تدرج برتقالي وأسود */
+  background: repeating-linear-gradient(
+    45deg,
+    #ff7300,
+    #ff7300 10px,
+    #ff5500 10px,
+    #ff5500 20px
+  );
+  background-size: 28px 28px;
+  transition: width 0.5s ease;
+  border-radius: 15px;
+  animation: moveStripe 1.5s linear infinite;
+  box-shadow: 0 0 15px #ff7300;
+}
+@keyframes moveStripe {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 0; }
+}
+
+/* --- الخطوات (الأزرار) --- */
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #1f1124, #120916); 
+  border: 2px solid #5a189a;
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin: 15px auto;
+  width: 100%;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.8);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(15px);
+  transition: all 0.4s ease;
+  font-size: 17px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* زخرفة بسيطة على الأزرار */
+.step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, transparent, rgba(139, 92, 246, 0.15), transparent);
+  transform: skewX(-25deg);
+  transition: 0.7s;
+  pointer-events: none;
+}
+
+.step a {
+  position: relative;
+  z-index: 2;
+}
+
+.step.active:hover::before { left: 100%; }
+.step.active:hover { border-color: #ff7300; box-shadow: 0 4px 15px rgba(255, 115, 0, 0.3); }
+
+.step.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+/* تنسيق الخطوة المكتملة (أخضر سام) */
+.step.completed {
+  background: linear-gradient(145deg, #062f1a, #021a0e); 
+  border-color: #39ff14;
+  box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+}
+.step.completed span { color: #86efac; }
+
+.step span { text-align: right; font-size: inherit; font-weight: bold; }
+/* أيقونة الصح */
+.check { font-size: 24px; color: #ff7300; transition: transform 0.3s ease; }
+.step.completed .check { text-shadow: 0 0 10px #39ff14; }
+
+a { color: #f3e8ff; text-decoration: none; display: flex; align-items: center; width: 100%; justify-content: space-between; }
+a:hover { color: #ff9900; }
+
+/* أيقونة التحميل (السبينر) */
+.loading {
+  display: inline-block;
+  width: 20px; height: 20px;
+  border: 3px solid rgba(255, 115, 0, 0.3);
+  border-top: 3px solid #ff7300;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* --- القسم الأخير --- */
+.final-section { margin-top: 35px; text-align: center; }
+.final-message {
+    font-size: 19px;
+    margin-bottom: 15px;
+    color: #ef4444;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+}
+
+.final-buttons {
+  background: rgba(0,0,0,0.6);
+  border-radius: 18px;
+  border: 2px solid #5a189a;
+  padding: 15px;
+  width: 100%;
+  position: relative;
+}
+/* قرعة مضيئة على صندوق التحميل */
+.final-buttons::before {
+    content: '🎃';
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 35px;
+    filter: drop-shadow(0 0 10px #ff7300);
+}
+
+/* زر التحميل الرئيسي */
+.final-buttons a {
+  display: block;
+  background: linear-gradient(to bottom, #2d1b36, #150a1b);
+  color: #6b7280;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 10px auto;
+  pointer-events: none;
+  opacity: 0.6;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+  text-align: center;
+  border: 1px solid #374151;
+}
+
+/* زر التحميل عندما يصبح نشطاً */
+.final-buttons a.active {
+  background: linear-gradient(to bottom, #d94500, #802800); /* يقطين مضيء */
+  color: #fff;
+  pointer-events: auto;
+  opacity: 1;
+  border: 2px solid #ff9900;
+  box-shadow: 0 0 20px rgba(255, 153, 0, 0.4), 0 0 40px rgba(217, 69, 0, 0.3);
+  animation: pulseSpooky 1.5s infinite;
+}
+@keyframes pulseSpooky {
+  0% { transform: scale(1); box-shadow: 0 0 15px rgba(255, 115, 0, 0.5); }
+  50% { transform: scale(1.02); box-shadow: 0 0 25px rgba(255, 153, 0, 0.8), 0 0 45px rgba(255, 50, 0, 0.6); }
+  100% { transform: scale(1); box-shadow: 0 0 15px rgba(255, 115, 0, 0.5); }
+}
+
+.final-buttons a.btn-guide { background: linear-gradient(to bottom, #4c1d95, #2e1065) !important; color: #fff !important; border-color: #8b5cf6;}
+.final-buttons a.active:hover { transform: scale(1.05) !important; }
+
+.footer-note {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #ff9900;
+    text-align: center;
+    opacity: 0.7;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .final-buttons a, 
+  .final-buttons a.btn-guide {
+    font-size: 19px !important; 
+    padding: 16px 12px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2 !important; 
+    min-height: 65px; 
+    width: 100% !important;
+    border-radius: 15px !important;
+    margin: 15px 0 !important;
+  }
+  .final-buttons {
+    padding: 25px 15px !important;
+  }
+  .step {
+    font-size: 15px; 
+    padding: 12px 15px;
+  }
+}
+
+/* popup نسخ الرابط */
+#copyPopup {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, #2e1065, #000000);
+  color: #ff9900;
+  padding: 12px 25px;
+  border-radius: 12px;
+  font-weight: bold;
+  box-shadow: 0 0 20px rgba(255, 115, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+  z-index: 9999;
+  border: 1px solid #ff7300;
+}
+</style>
+
+</head>
+<body>
+  <div class="star-container">
+      <div class="star" style="left: 10%; animation-duration: 4s; animation-delay: 0s; width: 5px; height: 5px;"></div>
+      <div class="star" style="left: 30%; animation-duration: 6s; animation-delay: 2s; width: 7px; height: 7px;"></div>
+      <div class="star" style="left: 50%; animation-duration: 5s; animation-delay: 1s; width: 4px; height: 4px;"></div>
+      <div class="star" style="left: 70%; animation-duration: 7s; animation-delay: 3s; width: 6px; height: 6px;"></div>
+      <div class="star" style="left: 90%; animation-duration: 4.5s; animation-delay: 0.5s; width: 8px; height: 8px;"></div>
+      <div class="star" style="left: 20%; animation-duration: 6.5s; animation-delay: 4s; width: 5px; height: 5px;"></div>
+      <div class="star" style="left: 60%; animation-duration: 5.5s; animation-delay: 1.5s; width: 4px; height: 4px;"></div>
+      <div class="star" style="left: 80%; animation-duration: 7.5s; animation-delay: 2.5s; width: 7px; height: 7px;"></div>
+  </div>
+
+  <div class="page-container">
+    <div class="top-image-container">
+      <img src="https://i.postimg.cc/VkQ6KKYx/1.jpg"
+           alt="Free Fire Script" id="mainImage" />
+    </div>
+
+    <h2>🎃 نفذ هذه الخطوات أولاً لكي يتم فتح لك روابط التحميل 🦇</h2>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="step1" class="step active">
+      <a href="#" onclick="completeStep(1, 'https://www.youtube.com/@mohammed-vip0'); return false;">
+        <span>📺🔔 اضغط هنا وقم بالاشتراك في القناة وتفعيل زر الجرس</span>
+        <span id="check1" class="check">➡️</span>
+      </a>
+    </div>
+
+    <div id="step2" class="step">
+      <a href="#" onclick="completeStep(2); return false;">
+        <span>👍💬 اضغط هنا وقم بعمل لايك وتعليق مميز للفيديو هذا</span>
+        <span id="check2" class="check">➡️</span>
+      </a>
+    </div>
+
+    <div class="final-section">
+      <div id="finalMessage" class="final-message">❌ نفّذ الخطوات أولاً لكي يتم فتح روابط التحميل</div>
+      <div class="final-buttons">
+        <a id="btnDownload" href="https://links20020.blogspot.com/2026/02/ffmod-x23.html" onclick="goToDownload(); return false;">👻🕸️ لتحميل اقوي هكر فري فاير جواهر مجانية + هيدشوت تلقائي + كشف اماكن اضغط هنا
+</a>
+      </div>
+      <p class="footer-note">© 2026 -  All Rights Reserved to MOHAMMED VIP</p>
+    </div>
+  </div>
+
+  <div id="copyPopup">تم نسخ الرابط بنجاح! 🕸️</div>
+
+  <script>
+    document.getElementById("mainImage").addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+    const STEP_EXPIRY_MS = 365 * 24 * 60 * 60 * 1000;
+    // روابط الخطوة 2 (اللايك والتعليق)
+    const step2Links = ["https://youtu.be/XwFuOENnJ04"];
+    
+    // المفاتيح الجديدة المطلوبة (تم الحفاظ عليها كما هي)
+    const stepsStateKey = "stepsState_mohammedvip"; 
+    const step2StorageKey = "step2NewKey_v88765334676996969656969_098979796544586969696969"; 
+
+    function isStateExpired(savedState) { 
+        if(!savedState.timestamp) return true; 
+        return Date.now() - savedState.timestamp > STEP_EXPIRY_MS; 
+    }
+
+    window.onload = () => {
+      // قراءة الحالات المخزنة
+      const savedState = JSON.parse(localStorage.getItem(stepsStateKey) || "{}");
+      const step2State = JSON.parse(localStorage.getItem(step2StorageKey) || "{}");
+
+      // التحقق من انتهاء الصلاحية
+      if(isStateExpired(savedState)){
+        localStorage.removeItem(stepsStateKey);
+        localStorage.removeItem(step2StorageKey);
+      }
+
+      // التحقق من الخطوة 1
+      if(savedState["step1"]){
+        document.getElementById("step1").classList.add("completed");
+        document.getElementById("check1").innerText="✅";
+        // تفعيل الخطوة التالية
+        document.getElementById("step2").classList.add("active");
+      }
+
+      // التحقق من الخطوة 2 (اللايك والتعليق) باستخدام المفتاح الجديد
+      if(step2State.completed){
+        document.getElementById("step2").classList.add("completed");
+        document.getElementById("check2").innerText="✅";
+      }
+
+      unlockButtons();
+      updateProgressBar();
+
+      // التمرير لأول خطوة غير مكتملة
+      let firstIncomplete=null;
+      for(let i=1;i<=2;i++){
+        if(!document.getElementById("step"+i).classList.contains("completed")){
+          firstIncomplete=document.getElementById("step"+i);
+          break;
+        }
+      }
+      if(firstIncomplete){ setTimeout(()=>{ firstIncomplete.scrollIntoView({behavior:"smooth", block:"center"}); },600); }
+    };
+
+    function saveStepState(step){
+      const current=JSON.parse(localStorage.getItem(stepsStateKey) || "{}");
+      current["step"+step]=true;
+      current.timestamp=Date.now();
+      localStorage.setItem(stepsStateKey, JSON.stringify(current));
+    }
+
+    function completeStep(step, url = null) {
+      const check = document.getElementById("check" + step);
+      const stepElement = document.getElementById("step" + step);
+      const alreadyCompleted = stepElement.classList.contains("completed");
+
+      if (step === 2) {
+        // منطق الخطوة 2 (رابط عشوائي للايك)
+        const selected = step2Links[Math.floor(Math.random() * step2Links.length)];
+        window.open(selected, "_blank");
+      } else if (url) {
+        window.open(url, "_blank");
+      }
+
+      if (alreadyCompleted) return;
+
+      // عرض الـ spinner
+      check.innerHTML = '<span class="loading"></span>';
+
+      // الانتظار 10 ثواني
+      setTimeout(() => {
+        stepElement.classList.add("completed");
+        check.innerText = "✅";
+
+        let nextStep = null;
+
+        if (step === 2) {
+          // حفظ حالة الخطوة 2 بالمفتاح الجديد
+          localStorage.setItem(step2StorageKey, JSON.stringify({ completed: true, timestamp: Date.now() }));
+          // لا توجد خطوة تالية، يتم فتح التحميل مباشرة
+        } else {
+          // حفظ حالة الخطوة 1 بالمفتاح القديم
+          saveStepState(step);
+          nextStep = document.getElementById("step" + (step + 1));
+          if (nextStep) nextStep.classList.add("active");
+        }
+
+        unlockButtons();
+        updateProgressBar();
+
+        if (nextStep) {
+          setTimeout(() => {
+            nextStep.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 500);
+        }
+      }, 10000); // 10 ثواني
+    }
+
+    function unlockButtons(){
+      // التحقق من اكتمال الخطوتين 1 و 2
+      const step1Done = document.getElementById("step1").classList.contains("completed");
+      const step2Done = document.getElementById("step2").classList.contains("completed");
+
+      if(step1Done && step2Done){
+        document.getElementById("finalMessage").innerText="✅ تم تنفيذ كل الخطوات بنجاح";
+        document.getElementById("finalMessage").style.color="#39ff14"; // لون أخضر سام مناسب للهالوين
+        document.getElementById("finalMessage").style.textShadow="0 0 10px #39ff14";
+        document.getElementById("btnDownload").classList.add("active");
+        setTimeout(()=>{ document.getElementById("btnDownload").scrollIntoView({behavior:"smooth", block:"center"}); },800);
+
+
+
+
+
+/*
+
+        if(!document.getElementById("btnGuide")){
+          const guideBtn=document.createElement("a");
+          guideBtn.id="btnGuide";
+          guideBtn.href="https://youtu.be/7lC4HYzDJJ4";
+          guideBtn.target="_blank";
+          guideBtn.className="btn-guide active";
+          guideBtn.innerText="❓ إذا واجهت أي مشكلة في التحميل اضغط هنا";
+          document.querySelector(".final-buttons").appendChild(guideBtn);
+          guideBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+        }
+
+*/
+
+
+      }
+    }
+
+    function updateProgressBar(){
+      let done=0;
+      if(document.getElementById("step1").classList.contains("completed")) done++;
+      if(document.getElementById("step2").classList.contains("completed")) done++;
+      // النسبة تحسب على خطوتين فقط
+      document.getElementById("progressBar").style.width=(done/2)*100+"%";
+    }
+
+    for(let i=1;i<=2;i++){ document.getElementById("step"+i).addEventListener("contextmenu", function(e){ e.preventDefault(); }); }
+    
+    function goToDownload(){ window.open("https://links20020.blogspot.com/2026/02/ffmod-x23.html","_blank"); }
+
+    const downloadBtn=document.getElementById("btnDownload");
+    const copyPopup=document.getElementById("copyPopup");
+    let pressTimer;
+    function copyLink(){
+      const link=downloadBtn.getAttribute("href");
+      navigator.clipboard.writeText(link).then(()=>{
+        copyPopup.innerText="✅ تم نسخ الرابط: "+link;
+        copyPopup.style.opacity=1;
+        setTimeout(()=>{ copyPopup.style.opacity=0; },2000);
+      }).catch(()=>{
+        copyPopup.innerText="❌ فشل نسخ الرابط، حاول مرة أخرى";
+        copyPopup.style.opacity=1;
+        setTimeout(()=>{ copyPopup.style.opacity=0; },2000);
+      });
+    }
+
+    downloadBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); copyLink(); });
+    downloadBtn.addEventListener("touchstart", function(e){ downloadBtn.style.backgroundColor="#444"; pressTimer=setTimeout(copyLink,1000); });
+    downloadBtn.addEventListener("touchend", function(e){ clearTimeout(pressTimer); downloadBtn.style.backgroundColor=""; });
+    downloadBtn.addEventListener("touchmove", function(e){ clearTimeout(pressTimer); downloadBtn.style.backgroundColor=""; });
+  </script>
+</body>
+</html>
